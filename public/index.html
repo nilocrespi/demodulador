@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health and efficiency</title>
+  <link rel="stylesheet" href="/css/blogspot-ethereal.css">
+</head>
+<body>
+
+  <!-- Top Blogger Quick Bar -->
+  <div class="blogger-admin-bar">
+    <div>
+      <span style="color:#ffa575; font-weight:bold;">Blogger</span>
+      <span style="color:#888; margin-left: 8px;">| Personal Blog Platform</span>
+    </div>
+    <div>
+      <a href="/editor">✏️ Nueva Entrada</a>
+      <a href="/admin">⚙️ Administrar</a>
+    </div>
+  </div>
+
+  <div class="content-outer">
+    <div class="content-fauxcolumns">
+      
+      <!-- Header -->
+      <header class="header-inner">
+        <div class="Header">
+          <h1 class="title">
+            <a href="/" class="site-blog-title">Health and efficiency</a>
+          </h1>
+          <p class="description site-blog-desc">Un blog personal de música, hallazgos sonoros y reflexiones.</p>
+        </div>
+      </header>
+
+      <!-- Navigation Tabs -->
+      <nav class="tabs-outer">
+        <div class="tabs-inner">
+          <ul>
+            <li class="selected"><a href="/">Página principal</a></li>
+            <li><a href="/editor">Nueva entrada (+)</a></li>
+            <li><a href="/admin">Panel de entradas</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Main Layout -->
+      <div class="main-inner">
+        
+        <!-- Main Column (Posts) -->
+        <main class="main-column">
+          <!-- Filter info banner (shows when searching or filtering by tag/archive) -->
+          <div id="filter-banner" class="filter-banner" style="display: none;"></div>
+
+          <!-- List of posts -->
+          <div id="posts-list"></div>
+
+          <!-- Blog Pager -->
+          <div id="blog-pager" class="blog-pager"></div>
+        </main>
+
+        <!-- Sidebar Column (Widgets) -->
+        <aside class="sidebar-column">
+
+          <!-- Search Widget -->
+          <div class="widget search-widget">
+            <h2 class="widget-title">Buscar en este blog</h2>
+            <form onsubmit="event.preventDefault(); const q = document.getElementById('search-input').value.trim(); if (q) window.location.href = '/?search=' + encodeURIComponent(q); else window.location.href = '/';">
+              <input type="text" id="search-input" placeholder="Buscar entradas...">
+              <button type="submit">Buscar</button>
+            </form>
+          </div>
+
+          <!-- Profile Widget -->
+          <div class="widget profile-widget">
+            <h2 class="widget-title">Datos personales</h2>
+            <div class="profile-header">
+              <div class="profile-avatar">👤</div>
+              <div>
+                <div class="profile-name">Huremics</div>
+                <div style="font-size: 11px; color: #888;">Autor del blog</div>
+              </div>
+            </div>
+            <div class="profile-bio">
+              Aficionado a la música, coleccionista y archivista.
+            </div>
+          </div>
+
+          <!-- Archive Widget -->
+          <div class="widget archive-widget">
+            <h2 class="widget-title">Archivo del blog</h2>
+            <div id="archive-container">
+              <p style="color:#888; font-size:12px;">Cargando archivo...</p>
+            </div>
+          </div>
+
+          <!-- Labels Widget -->
+          <div class="widget labels-widget">
+            <h2 class="widget-title">Etiquetas</h2>
+            <div id="labels-container">
+              <p style="color:#888; font-size:12px;">Cargando etiquetas...</p>
+            </div>
+          </div>
+
+          <!-- Disclaimer / Text Widget -->
+          <div class="widget text-widget">
+            <h2 class="widget-title">Disclaimer</h2>
+            <div class="widget-content disclaimer-content">
+              None of the download links on this blog are hosted on my own servers. All files are for promotional and educational purposes only.
+            </div>
+          </div>
+
+        </aside>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="footer-inner">
+        <p>Con la tecnología de <a href="/">Nuestro Blog</a> | Estilo y diseño clásico Ethereal</p>
+      </footer>
+
+    </div>
+  </div>
+
+  <script src="/js/blog.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      BlogApp.init();
+    });
+  </script>
+</body>
+</html>

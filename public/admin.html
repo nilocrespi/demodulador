@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Entradas - Blogger</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- Navbar -->
+  <header class="admin-nav">
+    <div class="nav-brand">
+      <div class="brand-logo">B</div>
+      <div class="brand-title">Blogger &bull; Panel de Administración</div>
+    </div>
+    <div class="nav-actions">
+      <a href="/" target="_blank" class="btn-outline">👁️ Ver Blog</a>
+      <button type="button" class="btn-outline" onclick="AdminApp.openSettingsModal()">⚙️ Configuración</button>
+      <a href="/editor" class="btn-primary">➕ Crear Entrada</a>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Entradas</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Publicadas</div>
+        <div class="stat-value" style="color: #137333;" id="stat-published">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Borradores</div>
+        <div class="stat-value" style="color: #b06000;" id="stat-drafts">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Comentarios</div>
+        <div class="stat-value" style="color: #1a73e8;" id="stat-comments">0</div>
+      </div>
+    </div>
+
+    <!-- Toolbar: Tabs & Search -->
+    <div class="posts-toolbar">
+      <div class="status-tabs">
+        <div class="status-tab active" id="tab-all" onclick="AdminApp.switchTab('all')">Todas</div>
+        <div class="status-tab" id="tab-published" onclick="AdminApp.switchTab('published')">Publicadas</div>
+        <div class="status-tab" id="tab-draft" onclick="AdminApp.switchTab('draft')">Borradores</div>
+      </div>
+      <div class="admin-search-box">
+        <input type="text" placeholder="Buscar por título o contenido..." oninput="AdminApp.handleSearch(this.value)">
+      </div>
+    </div>
+
+    <!-- Posts Table -->
+    <div class="posts-table-wrap">
+      <table class="posts-table">
+        <thead>
+          <tr>
+            <th style="width: 45%;">Título</th>
+            <th style="width: 12%;">Estado</th>
+            <th style="width: 10%;">Comentarios</th>
+            <th style="width: 15%;">Fecha</th>
+            <th style="width: 18%;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="posts-table-body">
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 30px; color: #888;">Cargando entradas...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000;">
+    <div style="background: #fff; border-radius: 8px; width: 90%; max-width: 550px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="font-size: 18px;">Configuración general del Blog</h3>
+        <button type="button" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #666;" onclick="AdminApp.closeSettingsModal()">&times;</button>
+      </div>
+
+      <form class="settings-form" onsubmit="AdminApp.saveSettings(event)">
+        <div class="form-group">
+          <label for="set-blog-title">Título del blog</label>
+          <input type="text" id="set-blog-title" required />
+        </div>
+        <div class="form-group">
+          <label for="set-blog-desc">Descripción / Subtítulo</label>
+          <input type="text" id="set-blog-desc" />
+        </div>
+        <div class="form-group">
+          <label for="set-author-name">Nombre del autor</label>
+          <input type="text" id="set-author-name" required />
+        </div>
+        <div class="form-group">
+          <label for="set-author-bio">Biografía / Datos personales</label>
+          <textarea id="set-author-bio" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="set-disclaimer">Texto de Disclaimer / Aviso legal</label>
+          <textarea id="set-disclaimer" rows="3"></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn-outline" onclick="AdminApp.closeSettingsModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      AdminApp.init();
+    });
+  </script>
+</body>
+</html>

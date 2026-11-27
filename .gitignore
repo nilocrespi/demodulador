@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Database (optional: if you want a fresh DB in prod or keep local separate)
+# blog.db
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor de entradas - Blogger</title>
+  <link rel="stylesheet" href="/css/editor.css">
+</head>
+<body class="editor-body">
+
+  <!-- Top App Bar -->
+  <header class="editor-top-bar">
+    <div class="top-bar-left">
+      <a href="/admin" class="btn-back" title="Volver a la lista de entradas">←</a>
+      <input type="text" id="post-title" class="post-title-input" placeholder="Título de la entrada" autocomplete="off" />
+    </div>
+    <div class="top-bar-right">
+      <button type="button" class="btn-editor" onclick="EditorApp.openPreview()" title="Vista previa de la entrada">
+        👁️ Vista previa
+      </button>
+      <button type="button" class="btn-editor" onclick="EditorApp.savePost('draft')" title="Guardar como borrador">
+        💾 Guardar borrador
+      </button>
+      <button type="button" class="btn-editor btn-publish" id="btn-publish" onclick="EditorApp.savePost('published')">
+        Publicar
+      </button>
+      <button type="button" class="btn-editor btn-toggle-sidebar" id="btn-toggle-sidebar" title="Configuración de la entrada">
+        ⚙️
+      </button>
+    </div>
+  </header>
+
+  <!-- Editor Toolbar (WYSIWYG / Blogger tools) -->
+  <div class="editor-toolbar">
+    
+    <!-- Mode Switcher -->
+    <div class="toolbar-group">
+      <button type="button" class="tool-btn mode-switch-btn" id="btn-editor-mode" onclick="EditorApp.toggleEditorMode()" title="Alternar entre modo Redactar y Vista HTML">
+        ✏️ Redactar
+      </button>
+    </div>
+
+    <!-- Undo / Redo -->
+    <div class="toolbar-group">
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('undo')" title="Deshacer (Ctrl+Z)">↺</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('redo')" title="Rehacer (Ctrl+Y)">↻</button>
+    </div>
+
+    <!-- Font Family -->
+    <div class="toolbar-group">
+      <select class="tool-select" onchange="EditorApp.applyFont(this.value)" title="Tipo de fuente">
+        <option value="Arial, sans-serif">Predeterminada (Arial)</option>
+        <option value="Times New Roman, serif">Times New Roman</option>
+        <option value="Georgia, serif">Georgia</option>
+        <option value="Courier New, monospace">Courier New</option>
+        <option value="Verdana, sans-serif">Verdana</option>
+        <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+        <option value="Helvetica, sans-serif">Helvetica</option>
+      </select>
+    </div>
+
+    <!-- Font Size -->
+    <div class="toolbar-group">
+      <select class="tool-select" onchange="EditorApp.applyFontSize(this.value)" title="Tamaño de fuente">
+        <option value="1">Diminuto</option>
+        <option value="2">Pequeño</option>
+        <option value="3" selected>Normal</option>
+        <option value="4">Mediano</option>
+        <option value="5">Grande</option>
+        <option value="6">Más grande</option>
+      </select>
+    </div>
+
+    <!-- Paragraph Format (Headings) -->
+    <div class="toolbar-group">
+      <select class="tool-select" onchange="EditorApp.applyFormatBlock(this.value)" title="Formato de párrafo">
+        <option value="p">Párrafo normal</option>
+        <option value="h2">Título principal</option>
+        <option value="h3">Subtítulo</option>
+        <option value="h4">Título secundario</option>
+      </select>
+    </div>
+
+    <!-- Bold, Italic, Underline, Strikethrough -->
+    <div class="toolbar-group">
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('bold')" title="Negrita (Ctrl+B)"><strong>B</strong></button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('italic')" title="Cursiva (Ctrl+I)"><em>I</em></button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('underline')" title="Subrayado (Ctrl+U)"><u>U</u></button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('strikeThrough')" title="Tachado"><s>S</s></button>
+    </div>
+
+    <!-- Colors -->
+    <div class="toolbar-group" style="position: relative;">
+      <button type="button" class="tool-btn" id="btn-text-color" onclick="EditorApp.toggleColorPalette('text-color-palette')" title="Color del texto">
+        <span style="border-bottom: 3px solid #ea4335; font-weight: bold;">A</span>
+      </button>
+      <div id="text-color-palette" class="color-palette" style="top: 36px; left: 0;"></div>
+
+      <button type="button" class="tool-btn" id="btn-bg-color" onclick="EditorApp.toggleColorPalette('bg-color-palette')" title="Color de fondo del texto (Resaltador)">
+        <span style="background: #f1c40f; padding: 0 3px; border-radius: 2px;">🖍️</span>
+      </button>
+      <div id="bg-color-palette" class="color-palette" style="top: 36px; left: 36px;"></div>
+    </div>
+
+    <!-- Link, Image, Video -->
+    <div class="toolbar-group">
+      <button type="button" class="tool-btn" onclick="EditorApp.openLinkModal()" title="Insertar o editar enlace">🔗</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.openImageModal()" title="Insertar imagen">🖼️</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.openVideoModal()" title="Insertar video (YouTube)">🎬</button>
+    </div>
+
+    <!-- Alignment -->
+    <div class="toolbar-group">
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('justifyLeft')" title="Alinear a la izquierda">⇠</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('justifyCenter')" title="Centrar">≡</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('justifyRight')" title="Alinear a la derecha">⇢</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('justifyFull')" title="Justificar">☰</button>
+    </div>
+
+    <!-- Lists, Indent -->
+    <div class="toolbar-group">
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('insertUnorderedList')" title="Lista con viñetas">•=</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('insertOrderedList')" title="Lista numerada">1=</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('outdent')" title="Reducir sangría">⇤</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('indent')" title="Aumentar sangría">⇥</button>
+    </div>
+
+    <!-- Quote, Jump Break, Clear Formatting -->
+    <div class="toolbar-group">
+      <button type="button" class="tool-btn" onclick="EditorApp.applyFormatBlock('blockquote')" title="Cita (Blockquote)">❝</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.insertJumpBreak()" title="Insertar salto de línea (Leer más / Jump Break)">✂️ Salto</button>
+      <button type="button" class="tool-btn" onclick="EditorApp.exec('removeFormat')" title="Borrar formato">Tₓ</button>
+    </div>
+
+  </div>
+
+  <!-- Workspace: Canvas & Settings Sidebar -->
+  <div class="editor-workspace">
+    
+    <!-- Canvas Area -->
+    <div class="editor-canvas-container">
+      <!-- WYSIWYG Contenteditable Paper -->
+      <div id="editor-paper" class="editor-paper" contenteditable="true" placeholder="Escribe tu publicación aquí..."></div>
+      
+      <!-- HTML Source Code Textarea -->
+      <textarea id="html-textarea" class="html-editor-textarea" placeholder="Código HTML de la entrada..."></textarea>
+    </div>
+
+    <!-- Blogger Right Settings Sidebar -->
+    <aside class="editor-sidebar" id="editor-sidebar">
+      
+      <!-- Section: Etiquetas (Labels) -->
+      <div class="sidebar-section">
+        <div class="sidebar-header" onclick="EditorApp.toggleSection(this)">
+          <span>🏷️ Etiquetas</span>
+          <span class="arrow">▲</span>
+        </div>
+        <div class="sidebar-body">
+          <div class="sidebar-group">
+            <label for="post-labels-input">Etiquetas separadas por comas:</label>
+            <input type="text" id="post-labels-input" class="sidebar-input" placeholder="ej: musica, novedades, c86" />
+          </div>
+          <div style="font-size: 11px; color: #777; margin-top: 4px;">Etiquetas del blog (clic para añadir):</div>
+          <div class="labels-chips" id="suggested-labels"></div>
+        </div>
+      </div>
+
+      <!-- Section: Publicado el (Publish Date) -->
+      <div class="sidebar-section">
+        <div class="sidebar-header" onclick="EditorApp.toggleSection(this)">
+          <span>📅 Publicado el</span>
+          <span class="arrow">▲</span>
+        </div>
+        <div class="sidebar-body">
+          <div class="radio-row">
+            <input type="radio" id="date-auto" name="post_date_mode" value="auto" checked />
+            <label for="date-auto" style="margin: 0; cursor: pointer;">Automático (Ahora)</label>
+          </div>
+          <div class="radio-row">
+            <input type="radio" id="date-custom" name="post_date_mode" value="custom" />
+            <label for="date-custom" style="margin: 0; cursor: pointer;">Establecer fecha y hora</label>
+          </div>
+          <div id="custom-date-container" style="display: none; margin-top: 10px;">
+            <input type="datetime-local" id="post-date-input" class="sidebar-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Enlace permanente (Permalink) -->
+      <div class="sidebar-section">
+        <div class="sidebar-header" onclick="EditorApp.toggleSection(this)">
+          <span>🔗 Enlace permanente</span>
+          <span class="arrow">▲</span>
+        </div>
+        <div class="sidebar-body">
+          <div class="radio-row">
+            <input type="radio" id="slug-auto" name="post_slug_mode" value="auto" checked />
+            <label for="slug-auto" style="margin: 0; cursor: pointer;">Enlace automático</label>
+          </div>
+          <div class="radio-row">
+            <input type="radio" id="slug-custom" name="post_slug_mode" value="custom" />
+            <label for="slug-custom" style="margin: 0; cursor: pointer;">Enlace permanente personalizado</label>
+          </div>
+          <div id="custom-slug-container" style="display: none; margin-top: 10px;">
+            <input type="text" id="post-slug-input" class="sidebar-input" placeholder="mi-enlace-personalizado" />
+          </div>
+          <div class="permalink-preview" id="permalink-preview"></div>
+        </div>
+      </div>
+
+      <!-- Section: Ubicación (Location) -->
+      <div class="sidebar-section">
+        <div class="sidebar-header" onclick="EditorApp.toggleSection(this)">
+          <span>📍 Ubicación</span>
+          <span class="arrow">▲</span>
+        </div>
+        <div class="sidebar-body">
+          <div class="sidebar-group">
+            <label for="post-location-input">Ubicación geográfica (opcional):</label>
+            <input type="text" id="post-location-input" class="sidebar-input" placeholder="ej: Buenos Aires, Argentina" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Opciones (Comments) -->
+      <div class="sidebar-section">
+        <div class="sidebar-header" onclick="EditorApp.toggleSection(this)">
+          <span>💬 Opciones</span>
+          <span class="arrow">▲</span>
+        </div>
+        <div class="sidebar-body">
+          <label style="font-size: 12px; font-weight: bold; color: #555; display: block; margin-bottom: 8px;">Comentarios de lectores:</label>
+          <div class="radio-row">
+            <input type="radio" id="comments-allow" name="allow_comments" value="1" checked />
+            <label for="comments-allow" style="margin: 0; cursor: pointer;">Permitir</label>
+          </div>
+          <div class="radio-row">
+            <input type="radio" id="comments-disallow" name="allow_comments" value="0" />
+            <label for="comments-disallow" style="margin: 0; cursor: pointer;">No permitir</label>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- Modal: Insert Link -->
+  <div id="link-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Añadir o editar enlace</h3>
+        <button type="button" class="modal-close" onclick="EditorApp.closeModal('link-modal')">&times;</button>
+      </div>
+      <div class="sidebar-group">
+        <label for="link-text">Texto para mostrar:</label>
+        <input type="text" id="link-text" class="sidebar-input" placeholder="Texto visible" />
+      </div>
+      <div class="sidebar-group">
+        <label for="link-url">Enlace web (URL):</label>
+        <input type="url" id="link-url" class="sidebar-input" placeholder="https://ejemplo.com" />
+      </div>
+      <div class="sidebar-group">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+          <input type="checkbox" id="link-target" checked />
+          Abrir este enlace en una ventana nueva
+        </label>
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 6px;">
+          <input type="checkbox" id="link-nofollow" />
+          Añadir el atributo 'rel=nofollow'
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-editor" onclick="EditorApp.closeModal('link-modal')">Cancelar</button>
+        <button type="button" class="btn-editor btn-publish" onclick="EditorApp.confirmInsertLink()">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Insert Image -->
+  <div id="image-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Insertar imagen</h3>
+        <button type="button" class="modal-close" onclick="EditorApp.closeModal('image-modal')">&times;</button>
+      </div>
+      <div class="modal-tabs">
+        <div class="modal-tab active" id="tab-upload" onclick="EditorApp.switchImageTab('upload')">Subir desde el equipo</div>
+        <div class="modal-tab" id="tab-url" onclick="EditorApp.switchImageTab('url')">Por URL</div>
+      </div>
+
+      <!-- Tab: Upload -->
+      <div class="modal-tab-content active" id="content-upload">
+        <div class="drop-zone" id="image-drop-zone" onclick="document.getElementById('img-file-input').click()">
+          <p style="font-size: 28px; margin-bottom: 8px;">📁</p>
+          <p><strong>Haz clic para elegir archivos</strong> o arrástralos aquí</p>
+          <p style="font-size: 11px; color: #888; margin-top: 5px;">Formatos: JPG, PNG, GIF, WebP (Máx. 15MB)</p>
+          <input type="file" id="img-file-input" accept="image/*" style="display: none;" onchange="EditorApp.handleFileUpload(this.files[0])" />
+        </div>
+        <div id="upload-status" style="font-size: 12px; margin-top: 5px;"></div>
+      </div>
+
+      <!-- Tab: URL -->
+      <div class="modal-tab-content" id="content-url">
+        <div class="sidebar-group">
+          <label for="img-url-input">Pega una URL de imagen:</label>
+          <input type="url" id="img-url-input" class="sidebar-input" placeholder="https://ejemplo.com/imagen.jpg" />
+        </div>
+        <div style="text-align: right; margin-top: 15px;">
+          <button type="button" class="btn-editor btn-publish" onclick="EditorApp.confirmInsertImageUrl()">Insertar imagen</button>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div style="margin-top: 15px; padding-top: 12px; border-top: 1px solid #eee; display: flex; gap: 15px;">
+        <div style="flex: 1;">
+          <label style="font-size: 11.5px; color: #666; font-weight: bold; display: block; margin-bottom: 4px;">Alineación:</label>
+          <select id="img-align-select" class="sidebar-input">
+            <option value="center" selected>Centrada</option>
+            <option value="left">Izquierda (con texto al lado)</option>
+            <option value="right">Derecha (con texto al lado)</option>
+          </select>
+        </div>
+        <div style="flex: 1;">
+          <label style="font-size: 11.5px; color: #666; font-weight: bold; display: block; margin-bottom: 4px;">Tamaño inicial:</label>
+          <select id="img-size-select" class="sidebar-input">
+            <option value="400px">Mediano (400px)</option>
+            <option value="250px">Pequeño (250px)</option>
+            <option value="650px" selected>Grande (650px)</option>
+            <option value="100%">Original (100%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-editor" onclick="EditorApp.closeModal('image-modal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Insert Video -->
+  <div id="video-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Insertar video</h3>
+        <button type="button" class="modal-close" onclick="EditorApp.closeModal('video-modal')">&times;</button>
+      </div>
+      <div class="sidebar-group">
+        <label for="video-url-input">URL de YouTube o código de inserción (&lt;iframe&gt;):</label>
+        <input type="text" id="video-url-input" class="sidebar-input" placeholder="ej: https://www.youtube.com/watch?v=... o código iframe" />
+      </div>
+      <p style="font-size: 11.5px; color: #666; margin-top: 6px;">
+        Se creará automáticamente un reproductor adaptable compatible con YouTube, Bandcamp, Vimeo, etc.
+      </p>
+      <div class="modal-footer">
+        <button type="button" class="btn-editor" onclick="EditorApp.closeModal('video-modal')">Cancelar</button>
+        <button type="button" class="btn-editor btn-publish" onclick="EditorApp.confirmInsertVideo()">Insertar video</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Live Preview -->
+  <div id="preview-modal" class="modal-overlay">
+    <div class="modal-content preview-modal-content">
+      <div class="preview-modal-header">
+        <strong>Vista previa en la plantilla del blog</strong>
+        <button type="button" class="modal-close" onclick="EditorApp.closeModal('preview-modal')">&times;</button>
+      </div>
+      <iframe id="preview-iframe" class="preview-iframe"></iframe>
+    </div>
+  </div>
+
+  <script src="/js/editor.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      EditorApp.init();
+    });
+  </script>
+</body>
+</html>
